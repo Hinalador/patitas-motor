@@ -52,3 +52,66 @@ cabeza
   cabeza ──▶ [ nodo1 | siguiente: null ] ──▶ null      (inalcanzables: [ nodo2 ] ──▶ [ nodo3 ] ──▶ null)
   ```
   Como una lista enlazada solo tiene acceso secuencial empezando desde `cabeza`, al asignar `nodo1.siguiente = null`, en la primera vuelta del `while` se imprime `nodo1.dato` y `actual = actual.siguiente` pasa inmediatamente a valer `null`. Eso hace que la condición `actual !== null` sea falsa, cortando el recorrido en el primer nodo: aunque `nodo2` siga apuntando a `nodo3` en memoria, ya no existe ninguna referencia desde `cabeza` para alcanzarlos. Tras comprobarlo, se restauró `nodo1.siguiente = nodo2`.
+
+---
+
+## MiniReto 2: El historial clínico como lista enlazada
+
+### 1. Comprensión de `cabeza`, `cola` y `tamanio`
+- **Prompts utilizados:**
+  - *"Aun no se que sería 'Cola' ni 'Tamaño'"*
+  - *"Entonces teniendo esto presente, cabeza guarda el valor de el primer nodo -> nodo1, y cola el nodo2. En este momento tamanio tendría un valor de 3. Corrigeme si me equivoco"*
+- **Aclaración conceptual:**
+  - En una cadena de 3 nodos (`nodo1 -> nodo2 -> nodo3`), `cabeza` es `nodo1`, `tamanio` es `3`, y `cola` es **`nodo3`** (siempre el **último** nodo de toda la lista, no el segundo).
+  - En cambio, cuando recién se instancia una `ListaEnlazada` nueva, comienza **vacía**: por lo tanto en el `constructor` sus propiedades arrancan en `cabeza = null`, `cola = null` y `tamanio = 0`.
+
+### 2. Diagramas previos de cambio de referencias (6 casos antes de programar)
+
+#### A) `agregarAlFinal(dato)` — `O(1)`
+1. **Lista vacía (`cabeza = null`, `cola = null`, `tamanio = 0`):**
+   ```text
+   Antes:   cabeza ──▶ null      cola ──▶ null
+   Después: cabeza ──▶ [ nuevo | null ] ◀── cola     (tamanio = 1)
+   ```
+   *Cambian:* `cabeza = nuevo`, `cola = nuevo`, `tamanio` sube a `1`.
+
+2. **Lista con 1 nodo (`[ A | null ]` donde `cabeza` y `cola` apuntan a `A`):**
+   ```text
+   Antes:   cabeza, cola ──▶ [ A | null ]
+   Después: cabeza ──▶ [ A | • ] ──▶ [ nuevo | null ] ◀── cola     (tamanio = 2)
+   ```
+   *Cambian:* `cola.siguiente = nuevo` (enlaza `A` con `nuevo`), luego `cola = nuevo`, `tamanio` sube a `2` (`cabeza` sigue en `A`).
+
+3. **Lista con varios nodos (`[ A ] -> [ B | null ]`):**
+   ```text
+   Antes:   cabeza ──▶ [ A ] ──▶ [ B | null ] ◀── cola
+   Después: cabeza ──▶ [ A ] ──▶ [ B | • ] ──▶ [ nuevo | null ] ◀── cola
+   ```
+   *Cambian:* `cola.siguiente = nuevo` (enlaza `B` con `nuevo`), luego `cola = nuevo`, `tamanio++` (`cabeza` no cambia).
+
+#### B) `agregarAlInicio(dato)` — `O(1)`
+4. **Lista vacía (`cabeza = null`, `cola = null`, `tamanio = 0`):**
+   ```text
+   Antes:   cabeza ──▶ null      cola ──▶ null
+   Después: cabeza ──▶ [ nuevo | null ] ◀── cola     (tamanio = 1)
+   ```
+   *Cambian:* `cabeza = nuevo`, `cola = nuevo`, `tamanio` sube a `1`.
+
+5. **Lista con 1 nodo (`[ A | null ]`):**
+   ```text
+   Antes:   cabeza, cola ──▶ [ A | null ]
+   Después: cabeza ──▶ [ nuevo | • ] ──▶ [ A | null ] ◀── cola     (tamanio = 2)
+   ```
+   *Cambian (orden clave):* primero `nuevo.siguiente = cabeza` (apunta a `A`), luego `cabeza = nuevo`, `tamanio` sube a `2` (`cola` sigue en `A`).
+
+6. **Lista con varios nodos (`[ A ] -> [ B | null ]`):**
+   ```text
+   Antes:   cabeza ──▶ [ A ] ──▶ [ B | null ] ◀── cola
+   Después: cabeza ──▶ [ nuevo | • ] ──▶ [ A ] ──▶ [ B | null ] ◀── cola
+   ```
+   *Cambian (orden clave):* primero `nuevo.siguiente = cabeza`, luego `cabeza = nuevo`, `tamanio++` (`cola` no cambia).
+
+### 3. Construcción paso a paso de `src/ListaEnlazada.js`
+- **Prompts utilizados:** *"Está bien esto?"* → *"listo"*.
+- **Cómo se va construyendo y qué se aprendió:**
+  - **Constructor e inicialización:** Se corrigió la ubicación del cuerpo del `constructor()` cerrando primero los paréntesis vacíos `()` y colocando las asignaciones `this.cabeza = null`, `this.cola = null` y `this.tamanio = 0` dentro de sus llaves `{ }`, exportando la clase con `module.exports = ListaEnlazada`.
