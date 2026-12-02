@@ -48,4 +48,4 @@ while (actual !== null) {
     actual = actual.siguiente
 }
 
-console.log("El costo total es = ", costoTotal);
+console.log("El costo total es =", costoTotal);

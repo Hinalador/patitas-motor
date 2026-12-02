@@ -31,8 +31,26 @@ class ListaEnlazada {
 
         this.tamanio++
     }
+
+    agregarAlInicio(dato) {
+        const nuevoNodo = new Nodo(dato);
+        if (this.cabeza === null) {
+            this.cabeza = nuevoNodo;
+            this.cola = nuevoNodo;
+        } else {
+            nuevoNodo.siguiente = this.cabeza;
+            this.cabeza = nuevoNodo;
+        }
+
+        this.tamanio++;
+    }
+
+    recorrer(callback) {
+        let actual = this.cabeza;
+        while (actual !== null) {
+            callback(actual.dato)
+        }
+    }
 }
-
-
 
 module.exports = ListaEnlazada;
