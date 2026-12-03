@@ -48,8 +48,20 @@ class ListaEnlazada {
     recorrer(callback) {
         let actual = this.cabeza;
         while (actual !== null) {
-            callback(actual.dato)
+            callback(actual.dato);
+            actual = actual.siguiente;
         }
+    }
+
+    aArreglo() {
+        const datos = [];
+        let actual = this.cabeza;
+
+        while (actual !== null) {
+            datos.push(actual.dato);
+            actual = actual.siguiente;
+        }
+        return datos;
     }
 }
 

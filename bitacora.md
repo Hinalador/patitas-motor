@@ -119,3 +119,43 @@ cabeza
   - **Método `obtenerTamanio`:** Se diferenció el tipo de retorno respecto a `estaVacia`: en lugar de usar un `if / else` para devolver un booleano, se retornó directamente el valor numérico de la propiedad `this.tamanio` (`return this.tamanio;`).
   - **Método `agregarAlFinal(dato)` (`O(1)`):** Se corrigió `Nodo.dato` por `const nuevoNodo = new Nodo(dato)` y se afianzaron tres reglas de JavaScript: 1) la propiedad a modificar siempre va a la izquierda del `=` (`this.cabeza = nuevoNodo` y `this.cola = nuevoNodo` en lista vacía); 2) el acceso con puntos se encadena de afuera hacia adentro (`this.cola.siguiente = nuevoNodo` en lugar de `siguiente.this.cola`, seguido de `this.cola = nuevoNodo` sin usar ciclos); y 3) se quitó `return` antes de `this.tamanio++` porque el método modifica las propiedades de la instancia sin retornar un valor.
   - **Método `agregarAlInicio(dato)` (`O(1)`):** Se resolvió primero un error clásico de enlace (`this.cabeza.siguiente = nuevoNodo`, que rompía la referencia hacia el segundo nodo y perdía el resto de la cadena) cambiándolo por `nuevoNodo.siguiente = this.cabeza` seguido de `this.cabeza = nuevoNodo`. Además, se reforzó la diferencia entre propiedades de instancia con `this.` (`this.cabeza`, `this.cola`, `this.tamanio`) y constantes locales del método sin `this.` (`nuevoNodo`), verificando que `cabeza`, nodos intermedios, `cola` y `tamanio` quedan consistentes sin usar ciclos.
+  - **Método `aArreglo()` (`O(n)`):** Se corrigió `datos.push = actual.dato` por la invocación del método de arreglo `datos.push(actual.dato)`, recorriendo desde `this.cabeza` con `while (actual !== null)`, avanzando con `actual = actual.siguiente` y retornando el arreglo `datos` con todos los elementos en orden.
+  - **Método `recorrer(callback)` (`O(n)`):** Se implementó el recorrido recibiendo una función `callback` por parámetro e invocando `callback(actual.dato)` en cada nodo. Durante la depuración se corrigió el avance `actual = actual.siguiente` asegurándose de ubicarlo **adentro** de las llaves del `while` (y sin `return` innecesario), evitando ciclos infinitos sobre `cabeza`.
+
+### 4. Complejidad Big O de los métodos de `ListaEnlazada`
+
+| Método | Complejidad Temporal | Complejidad Espacial | Justificación en código |
+| :--- | :---: | :---: | :--- |
+| `estaVacia()` | `O(1)` | `O(1)` | Evalúa directamente `this.tamanio === 0` sin recorrer nodos. |
+| `obtenerTamanio()` | `O(1)` | `O(1)` | Retorna directamente la propiedad `this.tamanio`. |
+| `agregarAlFinal(dato)` | `O(1)` | `O(1)` | Usa la referencia directa `this.cola` para enlazar el nuevo nodo al final sin ciclos. |
+| `agregarAlInicio(dato)` | `O(1)` | `O(1)` | Apunta `nuevoNodo.siguiente = this.cabeza` y actualiza `this.cabeza` en pasos constantes sin ciclos. |
+| `recorrer(callback)` | `O(n)` | `O(1)` | El ciclo `while (actual !== null)` visita una vez cada uno de los `n` nodos usando solo la variable `actual`. |
+| `aArreglo()` | `O(n)` | `O(n)` | Recorre los `n` nodos y construye un arreglo nuevo `datos` proporcional a `n`. |
+
+### 5. Verificación de los 6 casos en `pruebas/lista.js`
+- **Prompts utilizados:** *"listo?"* → *"listo"*.
+- **Cómo se verificó y qué se aprendió:**
+  - Se reforzó que en JavaScript escribir `lista1.aArreglo` sin paréntesis entrega la referencia a la función (`[Function: aArreglo]`), corrigiéndolo a `lista1.aArreglo()`.
+  - Se probaron los 6 casos completos (`lista1` con `agregarAlFinal` y `lista2` con `agregarAlInicio` sobre lista vacía, 1 nodo y varios nodos), comprobando en consola que tras el primer nodo `cabeza` y `cola` apuntan al mismo elemento, `tamanio` sube `1 -> 2 -> 3` y `aArreglo()` devuelve siempre `[ 'Atención 1', 'Atención 2', 'Atención 3' ]`.
+
+---
+
+## MiniReto 5: La sala de espera — una cola de turnos (`src/Cola.js`)
+
+### 1. Diagrama previo de referencias (`frente` y `final` — orden FIFO)
+Evolución al encolar en orden a **Lola**, **Toby** y **Mía**, y luego **desencolar una vez**:
+
+```text
+1) Tras encolar("Lola"), encolar("Toby") y encolar("Mía"):
+   frente                                       final
+     │                                            │
+     ▼                                            ▼
+   [ Lola | • ] ──────▶ [ Toby | • ] ──────▶ [ Mía | null ]      (tamanio = 3)
+
+2) Tras desencolar() una vez (sale "Lola", la primera en llegar):
+   frente                    final
+     │                         │
+     ▼                         ▼
+   [ Toby | • ] ──────▶ [ Mía | null ]                           (tamanio = 2)
+```
